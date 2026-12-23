@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>メール文面ツール（モック）</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;color:#1c2430;font:15px/1.7 "Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+h1{font-size:19px;margin:0 0 16px}main{display:grid;grid-template-columns:300px 1fr;gap:32px;max-width:1000px}
+label{display:block;margin:0 0 10px}input:not([type=checkbox]),select{font:inherit;width:100%;padding:7px;border:1px solid #8b94a1;border-radius:0;background:#fff}
+#items{border-top:1px solid #1c2430;padding-top:12px;margin-top:18px}#items label{cursor:pointer;margin-bottom:6px}input[type=checkbox]{width:17px;height:17px;vertical-align:-3px;margin:0 8px 0 0;accent-color:#1f4e79}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #c9ced6;padding:16px;margin:0 0 12px;min-height:380px}
+button{font:inherit;font-weight:600;background:#1f4e79;color:#fff;border:0;padding:10px 24px;cursor:pointer}
+@media(max-width:640px){main{grid-template-columns:1fr}}
+</style></head><body><h1>メール文面ツール（モック）</h1><main>
+<div><label>場面<select id="s"><option>日程の打診<option>日程の確定<option>質問への回答</select></label>
+<label>院名<input id="c" value="○○クリニック"></label><label>先生名<input id="d" value="山田"></label>
+<label>日時<input id="t" type="datetime-local" value="2027-01-08T13:00"></label><div id="items"></div></div>
+<div><pre id="o"></pre><button id="b">コピー</button></div></main>
+<script>
+const $=i=>document.getElementById(i);
+const OPEN=["取材をお受けいただけるとのこと、ありがとうございます。\n下記の日時でご都合はいかがでしょうか。","候補日をお送りいただき、ありがとうございます。\n下記の日時でお願いいたします。","ご質問いただいた点について、ご回答いたします。"];
+const I=[["費用","■費用について\n取材・記事の制作・掲載まで、費用は一切いただきません。"],["取材の進め方","■取材について\nオンラインで、先生の診療へのお考えを伺います。"],["記事の確認","■記事の確認について\n公開前に必ず先生にご確認いただき、修正にも対応いたします。"],["HPへのリンク","■リンクについて\n記事に医院様の公式ホームページへのリンクを掲載いたします。"],["事前準備は不要","事前のご準備は特に必要ございません。"],["診療後・休診日も可","診療後や休診日のお時間でも調整いたします。"]];
+const DEF=[[5],[4],[0]];let on=[];
+function out(){const x=$("t").value,k=+$("s").selectedIndex;let when="（日時）";if(x){const d=new Date(x);when=`${d.getMonth()+1}/${d.getDate()}（${"日月火水木金土"[d.getDay()]}）${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}〜`}
+const its=I.filter((_,i)=>on.includes(i)).map(i=>i[1]),date="■日時\n"+when;
+$("o").textContent=[$("c").value+"\n"+$("d").value+"先生","ご返信いただき、ありがとうございます。\n「診ラボン」編集部の○○です。",OPEN[k],...(k==2?[...its,"一度オンラインでお話を伺えますと幸いです。\n下記の日時でご都合はいかがでしょうか。",date]:[date,...its]),"どうぞよろしくお願いいたします。"].join("\n\n");$("b").textContent="コピー"}
+function items(){$("items").replaceChildren(...I.map((p,i)=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on.includes(i);c.onchange=()=>{on=c.checked?[...on,i]:on.filter(z=>z!==i);out()};l.append(c,p[0]);return l}))}
+$("s").onchange=()=>{on=[...DEF[$("s").selectedIndex]];items();out()};["c","d","t"].forEach(i=>$(i).oninput=out);
+$("b").onclick=async()=>{try{await navigator.clipboard.writeText($("o").textContent)}catch(e){getSelection().selectAllChildren($("o"));document.execCommand("copy")}$("b").textContent="コピーしました"};
+$("s").onchange();
+</script></body></html>
